@@ -27,6 +27,9 @@ class FinancialCalculator:
         - ROI = ((Future Value - Initial Investment) / Initial Investment) × 100
         """
         
+        if property.price <= 0:
+            raise ValueError("Property price must be positive")
+        
         # Calculate down payment and loan amount
         down_payment = property.price * self.down_payment_pct
         loan_amount = property.price - down_payment
@@ -34,8 +37,11 @@ class FinancialCalculator:
         # Calculate monthly mortgage payment (P&I)
         monthly_rate = self.interest_rate / 12
         num_payments = self.loan_term_years * 12
-        monthly_mortgage = (loan_amount * monthly_rate * (1 + monthly_rate)**num_payments) / \
-                          ((1 + monthly_rate)**num_payments - 1)
+        if monthly_rate == 0:
+            monthly_mortgage = loan_amount / num_payments if num_payments > 0 else 0.0
+        else:
+            monthly_mortgage = (loan_amount * monthly_rate * (1 + monthly_rate)**num_payments) / \
+                              ((1 + monthly_rate)**num_payments - 1)
         
         # Calculate monthly operating expenses
         monthly_property_tax = property.property_tax_annual / 12
@@ -102,8 +108,11 @@ class FinancialCalculator:
                                   total_payments: int, months_paid: int) -> float:
         """Calculates equity built up through principal payments"""
         
-        monthly_payment = (loan_amount * monthly_rate * (1 + monthly_rate)**total_payments) / \
-                         ((1 + monthly_rate)**total_payments - 1)
+        if monthly_rate == 0:
+            monthly_payment = loan_amount / total_payments if total_payments > 0 else 0.0
+        else:
+            monthly_payment = (loan_amount * monthly_rate * (1 + monthly_rate)**total_payments) / \
+                             ((1 + monthly_rate)**total_payments - 1)
         
         balance = loan_amount
         total_principal_paid = 0

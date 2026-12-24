@@ -79,7 +79,7 @@ class DecisionEngine:
         """Calculates financial component score (0-100)"""
         
         # Cap rate scoring (0-40 points)
-        cap_rate_score = min(metrics.cap_rate * 4, 40)
+        cap_rate_score = max(0.0, min(metrics.cap_rate * 4, 40))
         
         # Cash flow scoring (0-30 points)
         if metrics.monthly_cash_flow >= 500:
@@ -94,7 +94,7 @@ class DecisionEngine:
             cash_flow_score = 0
         
         # ROI scoring (0-30 points)
-        roi_score = min(metrics.roi_5_year / 3, 30)
+        roi_score = max(0.0, min(metrics.roi_5_year / 3, 30))
         
         total_score = cap_rate_score + cash_flow_score + roi_score
         return min(total_score, 100)
